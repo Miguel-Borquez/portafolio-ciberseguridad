@@ -6,7 +6,7 @@ detección, análisis y seguridad, hechos en mi propio laboratorio.
 | Proyecto | Qué demuestra | Estado |
 |---|---|---|
 | [Laboratorio con Wazuh](01-wazuh-lab/) | Detección e investigación de 3 hallazgos | Terminado |
-| Detector de accesos sospechosos | Python y análisis de registros | En curso |
+| [Detector de accesos sospechosos](02-detector-logins/) | Python y análisis de registros | Terminado |
 | Laboratorios de PortSwigger | Fallos web y cómo corregirlos | Pendiente |
 | Agente LLM local | Inyección de prompts y permisos | Pendiente |
 | Análisis de una brecha real | Comunicación de riesgos | Pendiente |
