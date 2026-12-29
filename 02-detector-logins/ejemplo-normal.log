@@ -1,0 +1,8 @@
+2026-12-28T06:00:00-03:00 servidor-demo sshd[2001]: Accepted password for respaldo from 192.0.2.5 port 52001 ssh2
+2026-12-28T08:58:10-03:00 servidor-demo sshd[2002]: Failed password for ana from 192.0.2.10 port 52002 ssh2
+2026-12-28T08:58:21-03:00 servidor-demo sshd[2003]: Accepted password for ana from 192.0.2.10 port 52003 ssh2
+2026-12-28T09:05:00-03:00 servidor-demo sshd[2004]: Accepted password for bruno from 192.0.2.11 port 52004 ssh2
+2026-12-28T13:30:00-03:00 servidor-demo sshd[2005]: Failed password for carla from 192.0.2.12 port 52005 ssh2
+2026-12-28T13:30:15-03:00 servidor-demo sshd[2006]: Failed password for carla from 192.0.2.12 port 52006 ssh2
+2026-12-28T13:31:02-03:00 servidor-demo sshd[2007]: Accepted password for carla from 192.0.2.12 port 52007 ssh2
+2026-12-28T17:45:00-03:00 servidor-demo sshd[2008]: Accepted password for ana from 192.0.2.10 port 52008 ssh2
