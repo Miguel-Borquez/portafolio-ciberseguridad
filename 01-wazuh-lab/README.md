@@ -1,6 +1,6 @@
 # Laboratorio de detección con Wazuh
 
-Monté un laboratorio casero con Wazuh 5.0, generé actividad sospechosa contra una máquina propia e investigué tres hallazgos como lo haría un analista SOC.
+Monté un laboratorio casero con Wazuh 5.0, generé actividad sospechosa contra una máquina propia e investigué tres hallazgos como lo haría un analista SOC. Después audité la configuración de SSH de esa máquina con la guía CIS.
 
 > Todas las pruebas se hicieron en equipos propios, dentro de una red privada y con fines de aprendizaje.
 
@@ -11,6 +11,7 @@ Monté un laboratorio casero con Wazuh 5.0, generé actividad sospechosa contra 
 | 1 | Accesos fallidos por SSH | Low | T1110 | Detectado, sin acceso obtenido |
 | 2 | Cuenta nueva con permisos de administrador | Low y medium | T1136.001, T1098 | Responsable e IP identificados |
 | 3 | Archivo creado, modificado y borrado en `/root` | Low y medium | T1565.001, T1070.004 | Cambio recuperado pese al borrado |
+| 4 | Auditoría de SSH con la guía CIS | No aplica | No aplica | De 17 controles fallados a 1, falso positivo |
 
 ## Entorno
 
@@ -126,6 +127,65 @@ Prueba autorizada. En una empresa:
 5. Documentar lo ocurrido y ajustar las alertas, para reducir el riesgo de que se repita.
 
 ![Archivo creado, modificado y borrado](capturas/03-cambios-archivo.png)
+
+---
+
+## Hallazgo 4: auditoría de SSH con la guía CIS
+
+- **Fecha:** 31/12/2026 y 01/01/2027 (UTC-3)
+- **Equipo revisado:** `victim-machine`
+- **Guía:** CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0
+- **Herramienta:** Configuration Assessment de Wazuh, con comprobación manual
+
+### Qué revisé y por qué
+
+Revisé la configuración de SSH de mi Ubuntu de prueba comparándola con la guía CIS, usando Wazuh. Lo hice porque en el hallazgo 1 detecté un ataque de muchos intentos de clave por SSH.
+
+### Resultado de cada escaneo
+
+| Escaneo | Controles de SSH fallados | Qué pasó antes |
+|---|---|---|
+| 1 | [17](capturas/05-ssh-17-fallados.png) | Estado inicial |
+| 2 | [8](capturas/06-ssh-8-fallados.png) | Cambié `PermitRootLogin`, `MaxAuthTries` y `LoginGraceTime` |
+| 3 | [5](capturas/07-ssh-5-fallados.png) | Configuré `AllowUsers`, `MaxStartups` y `Banner` |
+| 4 | [1](capturas/08-ssh-1-fallado.png) | Corregí los permisos, `ClientAlive`, `DisableForwarding` y `MACs` |
+
+**No todos los controles bajaron por mis cambios.** Entre el primer escaneo y el segundo, al menos 7 dejaron de fallar sin que los tocara. La causa no está probada. Sospecho que el primer escaneo no pudo leer la configuración de SSH.
+
+### Qué corregí después del segundo escaneo
+
+| Control | Antes | Después |
+|---|---|---|
+| Usuarios permitidos (`AllowUsers`) | Sin lista | Solo `victimmachine` |
+| Conexiones sin autenticar (`MaxStartups`) | `10:30:100` | `10:30:60` |
+| Cartel de aviso (`Banner`) | Ninguno | `/etc/issue.net` |
+| Permisos de `sshd_config` | 644 | 600 |
+| `ClientAliveInterval` / `ClientAliveCountMax` | 0 / 3 | 15 / 3 |
+| `DisableForwarding` | `no` | `yes` |
+| `MACs` | Incluían `umac-64` y `hmac-sha1` | Solo `hmac-sha2` |
+
+### El problema más importante
+
+No había una lista de usuarios permitidos (`AllowUsers`), por lo que un atacante podía probar claves con cualquier cuenta existente. Lo corregí creando la lista y lo comprobé intentando entrar con `root`. El registro mostró:
+
+```
+User root from [IP omitida] not allowed because not listed in AllowUsers
+```
+
+### El control que sigue en rojo
+
+`PermitRootLogin` (regla 35659) es un falso positivo:
+
+- **Valor real:** `sudo sshd -T` responde `permitrootlogin no`, es decir, el ajuste está aplicado.
+- **Por qué falla igual:** la regla exige cumplir todas sus pruebas (`condition: all`), y una busca la línea en `/etc/ssh/sshd_config`. Yo la escribí en `/etc/ssh/sshd_config.d/10-cis.conf`.
+
+### Conclusión
+
+No alcanza con mirar el panel de Wazuh, porque puede dar falsos positivos. Por eso, antes de dar un fallo por real, lo compruebo a mano en la máquina, empezando por los más graves.
+
+![Primer escaneo: 17 controles de SSH fallados](capturas/05-ssh-17-fallados.png)
+
+![Último escaneo: 1 control fallado, falso positivo](capturas/08-ssh-1-fallado.png)
 
 ---
 
